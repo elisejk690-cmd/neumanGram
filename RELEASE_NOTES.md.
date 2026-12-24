@@ -1,0 +1,68 @@
+
+# neumanGram 1.0.0 — Release Notes
+
+## Release Information
+
+Application: neumanGram
+
+Version: 1.0.0
+
+Release type: Planned first test release
+
+Status: Not released
+
+## Main Features
+
+### Application
+- Telegram Android source base
+- ExteraGram-inspired interface
+- Graphite accent color
+- Light theme
+- Dark theme
+- Automatic theme
+
+### User Interface
+- Customized main menu
+- neumanGram settings section
+- Custom profile appearance
+- Additional chat settings
+
+### Badge System
+- Verified badge
+- Premium badge
+- Developer badge
+- Custom badges
+- Badge display in profiles
+- Badge display in chats
+- Badge display in member lists
+
+### Administrator Panel
+- User search
+- Badge assignment
+- Badge removal
+- Badge editing
+- Custom badge creation
+- Badge history
+
+## Security
+
+- Backend administrator authentication
+- Telegram numeric user ID verification
+- Protected administrator permissions
+- Secure badge management
+
+## Known Limitations
+
+This version is currently a development plan.
+
+Features listed above are not yet implemented.
+
+No APK has been released.
+
+## Future Improvements
+
+- Additional themes
+- More interface customization
+- Improved badge management
+- Additional privacy settings
+- Performance improvements
