@@ -1,4 +1,3 @@
-
 package org.telegram.ui;
 
 import android.graphics.Color;
@@ -30,17 +29,4 @@ public class NeumanGramTheme {
 
     private NeumanGramTheme() {
     }
-    
-public static int getBackground(Context context) {
-    return context.getColor(R.color.ng_background);
-}
-
-public static int getSurface(Context context) {
-    return context.getColor(R.color.ng_surface);
-}
-
-public static int getAccent(Context context) {
-    return context.getColor(R.color.ng_accent);
-}
-
 }
