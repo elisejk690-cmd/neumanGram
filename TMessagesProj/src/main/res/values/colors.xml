@@ -1,6 +1,8 @@
-<!-- neumanGram graphite palette -->
-<color name="ng_background">#18191C</color>
-<color name="ng_surface">#25272B</color>
-<color name="ng_accent">#9196A5</color>
-<color name="ng_text">#F5F5F7</color>
-<color name="ng_secondary">#A0A3AA</color>
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="ng_background">#18191C</color>
+    <color name="ng_surface">#25272B</color>
+    <color name="ng_accent">#9196A5</color>
+    <color name="ng_text">#F5F5F7</color>
+    <color name="ng_secondary">#A0A3AA</color>
+</resources>
