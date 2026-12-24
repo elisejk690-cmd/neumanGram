@@ -11,7 +11,8 @@ import android.widget.TextView;
 
 public class NeumanGramApp extends LinearLayout {
 
-    private FrameLayout content;
+    private final FrameLayout content;
+    private final LinearLayout navigation;
 
     public NeumanGramApp(Context context) {
         super(context);
@@ -22,47 +23,45 @@ public class NeumanGramApp extends LinearLayout {
         content = new FrameLayout(context);
 
         addView(content, new LayoutParams(
-            LayoutParams.MATCH_PARENT,
-            0,
-            1
+                LayoutParams.MATCH_PARENT,
+                0,
+                1
         ));
 
+        navigation = new LinearLayout(context);
+        navigation.setOrientation(HORIZONTAL);
+        navigation.setGravity(Gravity.CENTER);
+        navigation.setBackgroundColor(Color.rgb(30, 31, 35));
+
         createNavigation(context);
+
+        addView(navigation, new LayoutParams(
+                LayoutParams.MATCH_PARENT,
+                65
+        ));
+
         showChats(context);
     }
 
     private void createNavigation(Context context) {
-        LinearLayout navigation = new LinearLayout(context);
-        navigation.setGravity(Gravity.CENTER);
-        navigation.setBackgroundColor(Color.rgb(30, 31, 35));
-
-        addTab(context, navigation, "Чаты", () -> showChats(context));
-        addTab(context, navigation, "Звонки", () -> showCalls(context));
-        addTab(context, navigation, "Профиль", () -> showProfile(context));
-        addTab(context, navigation, "Настройки", () -> showSettings(context));
-
-        addView(navigation, new LayoutParams(
-            LayoutParams.MATCH_PARENT,
-            65
-        ));
+        addTab(context, "Чаты", () -> showChats(context));
+        addTab(context, "Звонки", () -> showCalls(context));
+        addTab(context, "Профиль", () -> showProfile(context));
+        addTab(context, "Настройки", () -> showSettings(context));
     }
 
-    private void addTab(
-        Context context,
-        LinearLayout navigation,
-        String name,
-        Runnable action
-    ) {
+    private void addTab(Context context, String name, Runnable action) {
         TextView tab = new TextView(context);
         tab.setText(name);
         tab.setTextColor(Color.WHITE);
         tab.setTextSize(12);
         tab.setGravity(Gravity.CENTER);
+        tab.setBackgroundColor(Color.TRANSPARENT);
 
         navigation.addView(tab, new LayoutParams(
-            0,
-            LayoutParams.MATCH_PARENT,
-            1
+                0,
+                LayoutParams.MATCH_PARENT,
+                1
         ));
 
         tab.setOnClickListener(v -> action.run());
@@ -86,9 +85,10 @@ public class NeumanGramApp extends LinearLayout {
 
     private void setScreen(View view) {
         content.removeAllViews();
+
         content.addView(view, new FrameLayout.LayoutParams(
-            LayoutParams.MATCH_PARENT,
-            LayoutParams.MATCH_PARENT
+                LayoutParams.MATCH_PARENT,
+                LayoutParams.MATCH_PARENT
         ));
     }
 }
