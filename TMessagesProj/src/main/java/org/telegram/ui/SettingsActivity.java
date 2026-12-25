@@ -848,6 +848,13 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
             items.add(SettingCell.Factory.of(22, 0xFFF45255, 0xFFDF3955, 0, getString(R.string.DebugClearLogs)));
         }
 
+        final TLRPC.User signedInUser = getUserConfig().getCurrentUser();
+        if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
+            items.add(UItem.asShadow(null));
+            items.add(UItem.asHeader("neumanGram"));
+            items.add(SettingCell.Factory.of(24, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_account, "Админ-панель", "Управление значками и nGram"));
+        }
+
         items.add(UItem.asCustomShadow(versionView));
     }
 
