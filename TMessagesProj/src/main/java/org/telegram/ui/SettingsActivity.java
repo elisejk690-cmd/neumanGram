@@ -851,7 +851,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         final TLRPC.User signedInUser = getUserConfig().getCurrentUser();
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("neumanGram for Business"));
-        items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.settings_theme, "Иконка приложения", "Выбрать значок neumanGram"));
+        items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, "Иконка приложения", "Выбрать значок neumanGram"));
 
         if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
             items.add(UItem.asShadow(null));
