@@ -1,15 +1,24 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, HTTPException
 
 router = APIRouter(prefix="/gifts", tags=["gifts"])
 
-# Local neumanGram gift catalogue. Prices are local Stars, not Telegram Stars.
-GIFTS = [
-    {"code": "rose", "name": "Роза", "description": "Небольшой знак внимания", "price": 5},
-    {"code": "coffee", "name": "Кофе", "description": "Тёплый виртуальный подарок", "price": 15},
-    {"code": "gem", "name": "Кристалл", "description": "Редкий подарок", "price": 50},
-    {"code": "crown", "name": "Корона", "description": "Особый подарок", "price": 100},
-]
 
 @router.get("/catalog")
 def gift_catalog():
-    return {"currency": "neumanGram local Stars", "gifts": GIFTS}
+    """
+    The authoritative gift catalogue belongs to Telegram and is loaded by the
+    Android client through Telegram's StarsController. The backend must not
+    invent gift names, prices, IDs, or artwork and present them as official.
+    Local neumanGram gifts will use a separate endpoint and separate currency.
+    """
+    raise HTTPException(
+        status_code=503,
+        detail={
+            "code": "telegram_catalog_loaded_in_client",
+            "message": (
+                "Официальный каталог подарков загружается приложением "
+                "напрямую из Telegram. Сервер neumanGram не подменяет его "
+                "выдуманными подарками."
+            ),
+        },
+    )
