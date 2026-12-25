@@ -61,6 +61,56 @@ public final class NeumanGramTelegramData {
         MessagesController.getInstance(account).loadDialogs(0, 0, 100, false);
     }
 
+
+    /**
+     * Resolves a public Telegram username through Telegram itself.
+     * This can find users, groups and channels that are not in the local cache.
+     * The resolved peers are also inserted into Telegram's normal account cache.
+     *
+     * @return Telegram request id, or 0 when the input/account is invalid.
+     */
+    public static int resolveUsername(int account, String username,
+                                      Utilities.Callback<TLRPC.TL_contacts_resolvedPeer> callback) {
+        if (account < 0 || account >= UserConfig.MAX_ACCOUNT_COUNT
+                || !UserConfig.getInstance(account).isClientActivated()
+                || username == null) {
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(null));
+            }
+            return 0;
+        }
+
+        String normalized = username.trim();
+        while (normalized.startsWith("@")) {
+            normalized = normalized.substring(1);
+        }
+        if (normalized.isEmpty() || normalized.contains(" ") || normalized.length() > 64) {
+            if (callback != null) {
+                AndroidUtilities.runOnUIThread(() -> callback.run(null));
+            }
+            return 0;
+        }
+
+        TLRPC.TL_contacts_resolveUsername request = new TLRPC.TL_contacts_resolveUsername();
+        request.username = normalized;
+        return ConnectionsManager.getInstance(account).sendRequest(request, (response, error) ->
+                AndroidUtilities.runOnUIThread(() -> {
+                    if (response instanceof TLRPC.TL_contacts_resolvedPeer) {
+                        TLRPC.TL_contacts_resolvedPeer resolved =
+                                (TLRPC.TL_contacts_resolvedPeer) response;
+                        MessagesController controller = MessagesController.getInstance(account);
+                        controller.putUsers(resolved.users, false);
+                        controller.putChats(resolved.chats, false);
+                        if (callback != null) {
+                            callback.run(resolved);
+                        }
+                    } else if (callback != null) {
+                        callback.run(null);
+                    }
+                })
+        );
+    }
+
     /** Finds a user or channel only if Telegram has already resolved it for this account. */
     public static Object findCachedPeer(int account, String username) {
         if (username == null) {
