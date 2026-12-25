@@ -33,6 +33,15 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL, admin_telegram_id INTEGER NOT NULL,
             amount INTEGER NOT NULL CHECK(amount != 0), reason TEXT NOT NULL,
             created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, FOREIGN KEY(user_id) REFERENCES users(id))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS ngram_wallets (
+            user_id INTEGER PRIMARY KEY, balance INTEGER NOT NULL DEFAULT 0 CHECK(balance >= 0),
+            FOREIGN KEY(user_id) REFERENCES users(id))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS ngram_wallet_transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, operation_id TEXT NOT NULL UNIQUE,
+            user_id INTEGER NOT NULL, admin_telegram_id INTEGER NOT NULL,
+            amount INTEGER NOT NULL CHECK(amount != 0), reason TEXT NOT NULL,
+            created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id))""")
         db.execute("""CREATE TABLE IF NOT EXISTS gifts (
             id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id INTEGER NOT NULL, receiver_id INTEGER NOT NULL,
             gift_code TEXT NOT NULL, message TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
