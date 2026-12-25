@@ -46,6 +46,13 @@ def init_db():
             id INTEGER PRIMARY KEY AUTOINCREMENT, sender_id INTEGER NOT NULL, receiver_id INTEGER NOT NULL,
             gift_code TEXT NOT NULL, message TEXT, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(sender_id) REFERENCES users(id), FOREIGN KEY(receiver_id) REFERENCES users(id))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS user_badges (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+            badge_type TEXT NOT NULL CHECK(badge_type IN ('verified','support','developer','plus')),
+            description TEXT NOT NULL DEFAULT '', granted_by INTEGER NOT NULL,
+            granted_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            revoked_at TEXT, UNIQUE(user_id, badge_type, revoked_at),
+            FOREIGN KEY(user_id) REFERENCES users(id))""")
         db.execute("""CREATE TABLE IF NOT EXISTS admin_actions (
             id INTEGER PRIMARY KEY AUTOINCREMENT, admin_telegram_id INTEGER NOT NULL, action TEXT NOT NULL,
             target_telegram_id INTEGER, details TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
