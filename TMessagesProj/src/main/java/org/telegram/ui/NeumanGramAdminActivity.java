@@ -1,8 +1,12 @@
 package org.telegram.ui;
 
+import android.text.InputType;
 import android.view.View;
+import android.widget.EditText;
 
-import org.telegram.messenger.AndroidUtilities;
+import org.telegram.messenger.ContactsController;
+import org.telegram.messenger.NeumanGramTelegramData;
+import org.telegram.tgnet.TLRPC;
 import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
@@ -34,25 +38,25 @@ public class NeumanGramAdminActivity extends UniversalFragment {
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("Доступ к серверу"));
         items.add(UItem.asButton(6, "Проверка подключения"));
-        items.add(UItem.asShadow("Здесь будут только локальные функции neumanGram. Значки, nGram и локальные Stars не меняют официальные данные Telegram."));
+        items.add(UItem.asShadow("Поиск обращается к Telegram и находит публичные username. Значки, nGram и локальные Stars — отдельные функции neumanGram и не меняют официальные данные Telegram."));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_SEARCH) {
+            showTelegramUserSearch();
+            return;
+        }
         String title;
         String message;
         switch (item.id) {
-            case ID_SEARCH:
-                title = "Поиск пользователя";
-                message = "Поиск будет доступен после настройки защищённой авторизации сервера. Сейчас сервер не принимает команды из приложения.";
-                break;
             case ID_BADGES:
                 title = "Значки neumanGram";
-                message = "Фиксированные типы: Verified, Support, Developer и Plus. Выдача и снятие пока заблокированы до настройки авторизации.";
+                message = "Фиксированные типы: Verified, Support, Developer и Plus. Выдача и снятие пока заблокированы до настройки безопасной авторизации администратора.";
                 break;
             case ID_WALLET:
                 title = "nGram Wallet";
-                message = "Внутренний баланс приложения, не реальные деньги. Выдача и списание пока заблокированы до настройки авторизации.";
+                message = "Внутренний баланс приложения, не реальные деньги. Выдача и списание пока заблокированы до настройки безопасной авторизации администратора.";
                 break;
             case ID_STARS:
                 title = "Локальные Stars";
@@ -67,10 +71,69 @@ public class NeumanGramAdminActivity extends UniversalFragment {
                 message = "Серверный адрес локальный и недоступен телефону. Сначала нужно настроить защищённое соединение HTTPS и проверку личности администратора.";
                 break;
         }
-        new AlertDialog.Builder(getContext())
+        new AlertDialog.Builder(getParentActivity())
             .setTitle(title)
             .setMessage(message)
             .setPositiveButton("Понятно", null)
+            .show();
+    }
+
+    private void showTelegramUserSearch() {
+        EditText input = new EditText(getParentActivity());
+        input.setSingleLine(true);
+        input.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD);
+        input.setHint("@username");
+
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Поиск в Telegram");
+        builder.setMessage("Введите публичный username. Поиск выполняется через Telegram, а не только по базе neumanGram.");
+        builder.setView(input);
+        builder.setNegativeButton("Отмена", null);
+        builder.setPositiveButton("Найти", (dialog, which) -> {
+            String username = input.getText() == null ? "" : input.getText().toString().trim();
+            if (username.isEmpty()) {
+                showSearchMessage("Введите username Telegram.");
+                return;
+            }
+            NeumanGramTelegramData.resolveUsername(currentAccount, username, this::showResolvedPeer);
+        });
+        showDialog(builder.create());
+    }
+
+    private void showResolvedPeer(TLRPC.TL_contacts_resolvedPeer resolved) {
+        if (resolved == null || ((resolved.users == null || resolved.users.isEmpty())
+                && (resolved.chats == null || resolved.chats.isEmpty()))) {
+            showSearchMessage("Telegram не нашёл этот публичный username. Закрытые аккаунты таким способом обнаружить нельзя.");
+            return;
+        }
+        StringBuilder result = new StringBuilder();
+        if (resolved.users != null && !resolved.users.isEmpty()) {
+            TLRPC.User user = resolved.users.get(0);
+            result.append("Пользователь: ").append(ContactsController.formatName(user.first_name, user.last_name));
+            if (user.username != null && !user.username.isEmpty()) {
+                result.append("\nUsername: @").append(user.username);
+            }
+            result.append("\nTelegram ID: ").append(user.id);
+        } else {
+            TLRPC.Chat chat = resolved.chats.get(0);
+            result.append(chat.broadcast ? "Канал: " : "Группа: ").append(chat.title);
+            if (chat.username != null && !chat.username.isEmpty()) {
+                result.append("\nUsername: @").append(chat.username);
+            }
+            result.append("\nTelegram ID: ").append(chat.id);
+        }
+        result.append("\n\nНайдено через Telegram. Это ещё не добавляет пользователя в локальную базу neumanGram и не выдаёт ему статусы.");
+        showSearchMessage(result.toString());
+    }
+
+    private void showSearchMessage(String message) {
+        if (getParentActivity() == null) {
+            return;
+        }
+        new AlertDialog.Builder(getParentActivity())
+            .setTitle("Результат поиска")
+            .setMessage(message)
+            .setPositiveButton("ОК", null)
             .show();
     }
 
