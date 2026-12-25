@@ -24,7 +24,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "Админ-панель neumanGram";
+        return "Админ-панель neumanGram for Business";
     }
 
     @Override
