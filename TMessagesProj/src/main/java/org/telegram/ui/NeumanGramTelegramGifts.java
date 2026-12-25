@@ -1,18 +1,20 @@
 package org.telegram.ui;
 
+import org.telegram.messenger.AndroidUtilities;
 import org.telegram.messenger.NotificationCenter;
 import org.telegram.messenger.Utilities;
 import org.telegram.ui.Stars.StarsController;
 import org.telegram.tgnet.tl.TL_stars;
 
 import java.util.ArrayList;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Read-only bridge to Telegram's live Star Gifts catalogue.
  *
- * This exposes Telegram gift metadata to neumanGram UI without invoking
- * Telegram purchase/send flows. Local neumanGram gifts must keep their own
- * balance and delivery implementation.
+ * The returned objects are the actual catalogue entries from Telegram,
+ * including their original sticker documents and Telegram-defined prices.
+ * This class does not invent gift entries or trigger purchase/send operations.
  */
 public final class NeumanGramTelegramGifts {
 
@@ -21,10 +23,16 @@ public final class NeumanGramTelegramGifts {
 
     /**
      * Loads the current Telegram catalogue and returns its StarGift entries.
-     * The callback receives null if no catalogue could be loaded.
+     * The callback is always delivered on the UI thread and exactly once.
+     * A null result means that the catalogue could not be loaded.
      */
     public static void load(int account, Utilities.Callback<ArrayList<TL_stars.StarGift>> callback) {
         if (callback == null) {
+            return;
+        }
+        if (account < 0 || account >= org.telegram.messenger.UserConfig.MAX_ACCOUNT_COUNT
+                || !org.telegram.messenger.UserConfig.getInstance(account).isClientActivated()) {
+            AndroidUtilities.runOnUIThread(() -> callback.run(null));
             return;
         }
 
@@ -32,26 +40,38 @@ public final class NeumanGramTelegramGifts {
         final NotificationCenter center = NotificationCenter.getInstance(account);
 
         if (controller.giftsLoaded) {
-            callback.run(new ArrayList<>(controller.gifts));
+            ArrayList<TL_stars.StarGift> gifts = new ArrayList<>(controller.gifts);
+            AndroidUtilities.runOnUIThread(() -> callback.run(gifts));
             return;
         }
 
-        final NotificationCenter.NotificationCenterDelegate[] observer = new NotificationCenter.NotificationCenterDelegate[1];
-        observer[0] = (id, currentAccount, args) -> {
-            if (id != NotificationCenter.starGiftsLoaded || currentAccount != account || !controller.giftsLoaded) {
+        final AtomicBoolean completed = new AtomicBoolean(false);
+        final NotificationCenter.NotificationCenterDelegate[] observer =
+                new NotificationCenter.NotificationCenterDelegate[1];
+
+        Runnable deliver = () -> {
+            if (!completed.compareAndSet(false, true)) {
                 return;
             }
             center.removeObserver(observer[0], NotificationCenter.starGiftsLoaded);
-            callback.run(new ArrayList<>(controller.gifts));
+            ArrayList<TL_stars.StarGift> gifts = controller.giftsLoaded
+                    ? new ArrayList<>(controller.gifts) : null;
+            AndroidUtilities.runOnUIThread(() -> callback.run(gifts));
+        };
+
+        observer[0] = (id, currentAccount, args) -> {
+            if (id == NotificationCenter.starGiftsLoaded
+                    && currentAccount == account && controller.giftsLoaded) {
+                deliver.run();
+            }
         };
 
         center.addObserver(observer[0], NotificationCenter.starGiftsLoaded);
         controller.loadStarGifts();
 
-        // A load may have completed between the initial check and observer registration.
+        // Close the race where Telegram finishes loading while the observer is registered.
         if (controller.giftsLoaded) {
-            center.removeObserver(observer[0], NotificationCenter.starGiftsLoaded);
-            callback.run(new ArrayList<>(controller.gifts));
+            deliver.run();
         }
     }
 }
