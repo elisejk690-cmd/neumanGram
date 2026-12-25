@@ -35,6 +35,9 @@ jobs:
           sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0" "ndk;27.2.12479018" "cmake;3.22.1"
 
       - name: Build APK
+        env:
+          NEUMANGRAM_API_ID: ${{ secrets.NEUMANGRAM_API_ID }}
+          NEUMANGRAM_API_HASH: ${{ secrets.NEUMANGRAM_API_HASH }}
         run: |
           chmod +x gradlew
           ./gradlew :TMessagesProj_AppStandalone:assembleAfatDebug
