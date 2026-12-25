@@ -921,7 +921,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 presentSettingFragment(new ThemeActivity(ThemeActivity.THEME_TYPE_BASIC));
                 break;
             case 3:
-                presentSettingFragment(new PrivacySettingsActivity());
+                presentSettingFragment(new NeumanGramPrivacyActivity());
                 break;
             case 5:
                 presentSettingFragment(new NotificationsSettingsActivity());
