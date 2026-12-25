@@ -157,6 +157,8 @@ android {
 
     defaultConfig {
         minSdk 23
+        buildConfigField "int", "NEUMANGRAM_API_ID", (getProps("NEUMANGRAM_API_ID") ?: "0")
+        buildConfigField "String", "NEUMANGRAM_API_HASH", "\"" + (getProps("NEUMANGRAM_API_HASH") ?: "").replace("\\", "\\\\").replace("\"", "\\\"") + "\""
 
         vectorDrawables.generatedDensities = ['mdpi', 'hdpi', 'xhdpi', 'xxhdpi']
 
@@ -256,14 +258,17 @@ android {
 
 
 def getProps(String propName) {
-    def propsFile = rootProject.file('local.properties')
-    if (propsFile.exists()) {
-        def props = new Properties()
-        props.load(new FileInputStream(propsFile))
-        return props[propName]
-    } else {
-        return "";
+    def value = project.findProperty(propName)
+    if (value == null) value = System.getenv(propName)
+    if (value == null) {
+        def propsFile = rootProject.file('local.properties')
+        if (propsFile.exists()) {
+            def props = new Properties()
+            props.load(new FileInputStream(propsFile))
+            value = props[propName]
+        }
     }
+    return value == null ? "" : value.toString()
 }
 apply plugin: 'com.google.gms.google-services'
 
