@@ -65,6 +65,33 @@ def get_star_history(telegram_id: int, limit: int = 50):
                           (user["id"], limit)).fetchall()
     return {"telegram_id": telegram_id, "transactions": [dict(row) for row in rows]}
 
+
+class UserSync(BaseModel):
+    telegram_id: int = Field(..., gt=0)
+    username: str = Field(..., min_length=5, max_length=32)
+
+@router.post("/users/sync", dependencies=[Depends(require_admin)])
+def sync_admin_user(user_data: UserSync):
+    import re
+    normalized = user_data.username.strip().lstrip("@")
+    if not re.fullmatch(r"[A-Za-z0-9_]{5,32}", normalized):
+        raise HTTPException(status_code=422, detail="Invalid Telegram username")
+    admin_id = int(os.environ.get("NEUMANGRAM_ADMIN_TELEGRAM_ID", "0"))
+    if admin_id <= 0:
+        raise HTTPException(status_code=503, detail="Admin identity is not configured")
+    with get_db() as db:
+        existing = db.execute("SELECT id, telegram_id FROM users WHERE lower(username) = lower(?) OR telegram_id = ?",
+                              (normalized, user_data.telegram_id)).fetchone()
+        if existing and existing["telegram_id"] != user_data.telegram_id:
+            raise HTTPException(status_code=409, detail="Username or Telegram ID is already linked to another account")
+        db.execute("INSERT INTO users(telegram_id, username) VALUES (?, ?) "
+                   "ON CONFLICT(telegram_id) DO UPDATE SET username = excluded.username",
+                   (user_data.telegram_id, normalized))
+        db.execute("INSERT INTO admin_actions(admin_telegram_id, action, target_telegram_id, details) "
+                   "VALUES (?, ?, ?, ?)", (admin_id, "sync_telegram_user", user_data.telegram_id,
+                   "username=" + normalized))
+    return {"status": "ok", "telegram_id": user_data.telegram_id, "username": normalized}
+
 class BadgeChange(BaseModel):
     badge_type: str = Field(..., pattern="^(verified|support|developer|plus)$")
     description: str = Field(default="", max_length=160)

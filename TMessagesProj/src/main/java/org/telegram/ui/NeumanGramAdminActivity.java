@@ -3,6 +3,9 @@ package org.telegram.ui;
 import android.text.InputType;
 import android.view.View;
 import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.net.Uri;
+import org.json.JSONObject;
 
 import org.telegram.messenger.ContactsController;
 import org.telegram.messenger.NeumanGramTelegramData;
@@ -39,7 +42,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_LOCAL_PLUS, "Выдать / снять локальный Plus"));
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("Доступ к серверу"));
-        items.add(UItem.asButton(6, "Проверка подключения"));
+        items.add(UItem.asButton(6, "Настроить HTTPS-подключение"));
         items.add(UItem.asShadow("Поиск обращается к Telegram и находит публичные username. Значки, nGram и локальные Stars — отдельные функции neumanGram и не меняют официальные данные Telegram."));
     }
 
@@ -54,30 +57,24 @@ public class NeumanGramAdminActivity extends UniversalFragment {
         switch (item.id) {
             case ID_BADGES:
                 title = "Значки neumanGram";
-                message = "Фиксированные типы: Verified, Support, Developer и Plus. Выдача и снятие пока заблокированы до настройки безопасной авторизации администратора.";
+                message = NeumanGramAdminApi.isConfigured() ? "Найди пользователя по @username, затем выбери значок. Изменения будут отправлены на сервер." : "Сначала настрой HTTPS-подключение к серверу.";
                 break;
             case ID_WALLET:
-                title = "nGRAM Wallet";
-                message = "Внутренний баланс приложения, не реальные деньги. Выдача и списание пока заблокированы до настройки безопасной авторизации администратора.";
-                break;
+                showWalletDialog();
+                return;
             case ID_STARS:
                 title = "Локальные Stars";
                 message = "Это отдельный баланс neumanGram, не официальный Telegram Stars. Управление пока заблокировано.";
                 break;
             case ID_AUDIT:
-                title = "Журнал действий";
-                message = "Журнал будет доступен после подключения защищённого серверного входа.";
-                break;
+                NeumanGramAdminApi.request("GET", "/admin/actions?limit=30", null, (data, error) -> showSearchMessage(error != null ? error : "Последние действия сервера:\\n" + data.optJSONArray("actions")));
+                return;
             case ID_LOCAL_PLUS:
-                boolean enabled = org.telegram.messenger.NeumanGramPlus.isEnabled(currentAccount);
-                org.telegram.messenger.NeumanGramPlus.setEnabled(currentAccount, !enabled);
-                title = "neumanGram Plus";
-                message = !enabled ? "Локальный Plus включён для текущего аккаунта на этом устройстве." : "Локальный Plus отключён для текущего аккаунта на этом устройстве.";
-                break;
+                showSearchMessage("Выдача Plus пользователю выполняется через поиск пользователя и серверный значок Plus. Локальный переключатель оставлен отдельно для тестирования.");
+                return;
             default:
-                title = "Подключение";
-                message = "Серверный адрес локальный и недоступен телефону. Сначала нужно настроить защищённое соединение HTTPS и проверку личности администратора.";
-                break;
+                showConnectionDialog();
+                return;
         }
         new AlertDialog.Builder(getParentActivity())
             .setTitle(title)
@@ -159,21 +156,99 @@ public class NeumanGramAdminActivity extends UniversalFragment {
                         + "\n@" + (user.username == null ? "" : user.username)
                         + "\n\n" + (granted ? "Значок сейчас выдан." : "Значок сейчас не выдан.")
                         + "\nИзменение действует локально на этом устройстве.");
-        builder.setPositiveButton(granted ? "Оставить" : "Выдать", (dialog, which) -> {
-            if (!granted) {
-                org.telegram.messenger.NeumanGramBadges.grant(user.id, type);
-                showSearchMessage("Значок " + label + " выдан @" + user.username + " на этом устройстве.");
-            }
+        builder.setPositiveButton(granted ? "Оставить" : "Выдать на сервере", (dialog, which) -> {
+            if (!granted) applyServerBadge(user, type, label, true);
         });
         if (granted) {
-            builder.setNegativeButton("Снять значок", (dialog, which) -> {
-                org.telegram.messenger.NeumanGramBadges.revoke(user.id, type);
-                showSearchMessage("Значок " + label + " снят с @" + user.username + " на этом устройстве.");
-            });
+            builder.setNegativeButton("Снять на сервере", (dialog, which) -> applyServerBadge(user, type, label, false));
         } else {
             builder.setNegativeButton("Отмена", null);
         }
         builder.show();
+    }
+
+
+    private void applyServerBadge(TLRPC.User user, String type, String label, boolean grant) {
+        if (!NeumanGramAdminApi.isConfigured()) {
+            showSearchMessage("Сначала настрой HTTPS-подключение в разделе «Проверка подключения».");
+            return;
+        }
+        try {
+            JSONObject sync = new JSONObject();
+            sync.put("telegram_id", user.id);
+            sync.put("username", user.username);
+            NeumanGramAdminApi.request("POST", "/admin/users/sync", sync, (data, error) -> {
+                if (error != null) { showSearchMessage("Не удалось синхронизировать пользователя: " + error); return; }
+                String path = "/admin/badges/" + Uri.encode(user.username);
+                if (grant) {
+                    try {
+                        JSONObject body = new JSONObject();
+                        body.put("badge_type", type);
+                        body.put("description", "neumanGram " + label);
+                        NeumanGramAdminApi.request("POST", path, body, (result, failure) ->
+                            showSearchMessage(failure == null ? "Значок " + label + " выдан @" + user.username + " на сервере." : "Ошибка: " + failure));
+                    } catch (Exception e) { showSearchMessage(e.getMessage()); }
+                } else {
+                    NeumanGramAdminApi.request("DELETE", path + "/" + type, null, (result, failure) ->
+                        showSearchMessage(failure == null ? "Значок " + label + " снят с @" + user.username + " на сервере." : "Ошибка: " + failure));
+                }
+            });
+        } catch (Exception e) { showSearchMessage(e.getMessage()); }
+    }
+
+    private void showConnectionDialog() {
+        LinearLayout layout = new LinearLayout(getParentActivity());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(24, 8, 24, 0);
+        EditText endpoint = new EditText(getParentActivity());
+        endpoint.setSingleLine(true);
+        endpoint.setHint("https://api.example.com");
+        endpoint.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_URI);
+        EditText token = new EditText(getParentActivity());
+        token.setSingleLine(true);
+        token.setHint("Секретный токен администратора (32+ символа)");
+        token.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_VARIATION_PASSWORD);
+        layout.addView(endpoint);
+        layout.addView(token);
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity());
+        builder.setTitle("Подключение neumanGram API");
+        builder.setMessage("Нужен публичный HTTPS-адрес API и токен, настроенный на сервере. Токен хранится только в памяти до закрытия приложения и не записывается в APK.");
+        builder.setView(layout);
+        builder.setNegativeButton("Отмена", null);
+        builder.setPositiveButton("Подключить", (d, w) -> {
+            try {
+                NeumanGramAdminApi.configure(endpoint.getText().toString(), token.getText().toString());
+                NeumanGramAdminApi.request("GET", "/health", null, (data, error) ->
+                    showSearchMessage(error == null ? "Соединение установлено: " + data.optString("service") : "Ошибка подключения: " + error));
+            } catch (Exception e) { showSearchMessage(e.getMessage()); }
+        });
+        builder.show();
+    }
+
+    private void showWalletDialog() {
+        LinearLayout layout = new LinearLayout(getParentActivity());
+        layout.setOrientation(LinearLayout.VERTICAL);
+        layout.setPadding(24, 8, 24, 0);
+        EditText username = new EditText(getParentActivity()); username.setSingleLine(true); username.setHint("@username");
+        EditText amount = new EditText(getParentActivity()); amount.setSingleLine(true); amount.setHint("Количество nGRAM (+ выдать / - списать)");
+        amount.setInputType(InputType.TYPE_CLASS_NUMBER | InputType.TYPE_NUMBER_FLAG_SIGNED);
+        EditText reason = new EditText(getParentActivity()); reason.setSingleLine(true); reason.setHint("Причина (не менее 3 символов)");
+        layout.addView(username); layout.addView(amount); layout.addView(reason);
+        new AlertDialog.Builder(getParentActivity()).setTitle("nGRAM Wallet")
+            .setMessage("Внутренние единицы приложения, не реальные деньги. Списание ниже нуля запрещено.")
+            .setView(layout).setNegativeButton("Отмена", null)
+            .setPositiveButton("Применить", (d, w) -> {
+                if (!NeumanGramAdminApi.isConfigured()) { showSearchMessage("Сначала настрой HTTPS-подключение."); return; }
+                try {
+                    String name = username.getText().toString().trim().replace("@", "");
+                    int value = Integer.parseInt(amount.getText().toString().trim());
+                    JSONObject body = new JSONObject();
+                    body.put("amount", value); body.put("reason", reason.getText().toString().trim());
+                    body.put("operation_id", java.util.UUID.randomUUID().toString());
+                    NeumanGramAdminApi.request("POST", "/admin/wallet/" + Uri.encode(name) + "/adjust", body,
+                        (data, error) -> showSearchMessage(error == null ? "Баланс @" + name + ": " + data.optLong("balance") + " nGRAM" : "Ошибка: " + error));
+                } catch (Exception e) { showSearchMessage("Проверь username и количество nGRAM."); }
+            }).show();
     }
 
     private void showSearchMessage(String message) {
