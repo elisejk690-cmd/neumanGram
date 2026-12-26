@@ -724,14 +724,14 @@ public class WalletCardComponent extends FrameLayout implements NotificationCent
 
     private void setCardBalance(int account, long nanotons) {
         final SpannableStringBuilder text = new SpannableStringBuilder();
-        final SpannableString icon = new SpannableString("GRAM");
+        final SpannableString icon = new SpannableString("nGRAM");
         icon.setSpan(createBalanceDiamondSpan(), 0, icon.length(),
                 Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
         text.append(icon).append(" ");
         text.append(formatBalance(nanotons));
         text.append(" ");
         final int labelStart = text.length();
-        text.append(LocaleController.getString(R.string.GramCurrency));
+        text.append("nGRAM");
         text.setSpan(new android.text.style.CharacterStyle() {
             @Override public void updateDrawState(android.text.TextPaint paint) {
                 paint.setColor(stickerStyle == null ? 0xFF6DDCFF : WalletGiftPalette.tint(0xFF6DDCFF, stickerStyle));

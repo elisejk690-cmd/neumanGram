@@ -287,7 +287,7 @@ public class ProfileWalletCardDialog extends Dialog {
             final String text = empty ?
                     LocaleController.formatString(R.string.WalletProfileOwnsNoGrams, name) :
                     LocaleController.formatString(R.string.WalletProfileOwnsGrams, name,
-                            GramWallet.formatGramsWithUnit(WalletCardComponent.formatBalance(profileCard.balance).toString()).toString().replace(' ', '\u00A0'));
+                            (WalletCardComponent.formatBalance(profileCard.balance).toString() + " nGRAM").replace(' ', '\u00A0'));
             publicNote.setText(HintView2.cutInFancyHalfText(text, publicNote.getPaint()));
         }
         publicNote.setVisibility(user != null ? View.VISIBLE : View.GONE);
