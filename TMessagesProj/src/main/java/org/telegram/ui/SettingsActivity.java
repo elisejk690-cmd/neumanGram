@@ -850,7 +850,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
 
         final TLRPC.User signedInUser = getUserConfig().getCurrentUser();
         items.add(UItem.asShadow(null));
-        items.add(UItem.asHeader("neumanGram for Business"));
+        items.add(UItem.asHeader("neumanGram"));
         items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, "Иконка приложения", "Выбрать значок neumanGram"));
 
         if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
@@ -960,6 +960,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 26:
                 presentSettingFragment(new NeumanGramIconActivity());
+                break;
+            case 24:
+                presentSettingFragment(new NeumanGramAdminActivity());
                 break;
             case 15:
                 presentSettingFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));
