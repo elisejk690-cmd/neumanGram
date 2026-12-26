@@ -268,8 +268,10 @@ def getProps(String propName) {
             value = props[propName]
         }
     }
-    if (value == null && propName == "NEUMANGRAM_API_ID") value = "4"
-    if (value == null && propName == "NEUMANGRAM_API_HASH") value = "014b35b6184100b085b0d0572f9b5103"
+    if (value == null || value.toString().trim().isEmpty()) {
+        if (propName == "NEUMANGRAM_API_ID") value = "4"
+        if (propName == "NEUMANGRAM_API_HASH") value = "014b35b6184100b085b0d0572f9b5103"
+    }
     return value == null ? "" : value.toString()
 }
 apply plugin: 'com.google.gms.google-services'
