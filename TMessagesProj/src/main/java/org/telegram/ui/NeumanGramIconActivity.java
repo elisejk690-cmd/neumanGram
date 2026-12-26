@@ -11,13 +11,13 @@ import org.telegram.ui.Components.UniversalFragment;
 
 import java.util.ArrayList;
 
-/** User-selectable launcher icons bundled with neumanGram for Business. */
+/** User-selectable launcher icons bundled with neumanGram. */
 public class NeumanGramIconActivity extends UniversalFragment {
     private static final String[] LABELS = {"Graphite N", "Nox", "Blue Star", "Purple NG", "Emerald", "Crystal"};
     private static final String[] ALIASES = {"DefaultIcon", "NoxIcon", "AquaIcon", "PremiumIcon", "TurboIcon", "VintageIcon"};
     @Override protected CharSequence getTitle() { return "Иконка приложения"; }
     @Override protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
-        items.add(UItem.asHeader("Значок neumanGram for Business"));
+        items.add(UItem.asHeader("Значок neumanGram"));
         for (int i = 0; i < LABELS.length; i++) items.add(UItem.asButton(i + 1, LABELS[i]));
         items.add(UItem.asShadow("Новый значок может появиться на рабочем столе не сразу: это зависит от лаунчера Android."));
     }

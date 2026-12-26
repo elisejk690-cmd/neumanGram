@@ -24,7 +24,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
 
     @Override
     protected CharSequence getTitle() {
-        return "Админ-панель neumanGram for Business";
+        return "Админ-панель neumanGram";
     }
 
     @Override
@@ -32,7 +32,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
         items.add(UItem.asHeader("Управление"));
         items.add(UItem.asButton(ID_SEARCH, "Найти пользователя по @username"));
         items.add(UItem.asButton(ID_BADGES, "Выданные значки"));
-        items.add(UItem.asButton(ID_WALLET, "Управление nGram Wallet"));
+        items.add(UItem.asButton(ID_WALLET, "Управление nGRAM Wallet"));
         items.add(UItem.asButton(ID_STARS, "Локальные Stars"));
         items.add(UItem.asButton(ID_AUDIT, "Журнал действий"));
         items.add(UItem.asShadow(null));
@@ -55,7 +55,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
                 message = "Фиксированные типы: Verified, Support, Developer и Plus. Выдача и снятие пока заблокированы до настройки безопасной авторизации администратора.";
                 break;
             case ID_WALLET:
-                title = "nGram Wallet";
+                title = "nGRAM Wallet";
                 message = "Внутренний баланс приложения, не реальные деньги. Выдача и списание пока заблокированы до настройки безопасной авторизации администратора.";
                 break;
             case ID_STARS:
