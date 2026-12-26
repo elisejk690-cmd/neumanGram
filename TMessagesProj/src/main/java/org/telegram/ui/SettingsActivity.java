@@ -853,7 +853,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(UItem.asHeader("neumanGram"));
         items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, "Иконка приложения", "Выбрать значок neumanGram"));
         items.add(UItem.asButton(27, "Каталог подарков neumanGram"));
-        items.add(UItem.asButton(28, "neumanGram Plus", "Локальные дополнительные возможности"));
+        items.add(UItem.asButtonCheck(28, "neumanGram Plus", "Локальные дополнительные возможности"));
 
         if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
             items.add(UItem.asShadow(null));
