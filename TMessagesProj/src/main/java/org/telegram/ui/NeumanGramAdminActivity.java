@@ -122,6 +122,8 @@ public class NeumanGramAdminActivity extends UniversalFragment {
                 result.append("\nUsername: @").append(user.username);
             }
             result.append("\nTelegram ID: ").append(user.id);
+            showBadgeActions(user);
+            return;
         } else {
             TLRPC.Chat chat = resolved.chats.get(0);
             result.append(chat.broadcast ? "Канал: " : "Группа: ").append(chat.title);
@@ -130,8 +132,48 @@ public class NeumanGramAdminActivity extends UniversalFragment {
             }
             result.append("\nTelegram ID: ").append(chat.id);
         }
-        result.append("\n\nНайдено через Telegram. Это ещё не добавляет пользователя в локальную базу neumanGram и не выдаёт ему статусы.");
+        result.append("\n\nНайдено через Telegram.");
         showSearchMessage(result.toString());
+    }
+
+    private void showBadgeActions(TLRPC.User user) {
+        final String[] types = {
+                org.telegram.messenger.NeumanGramBadges.VERIFIED,
+                org.telegram.messenger.NeumanGramBadges.SUPPORT,
+                org.telegram.messenger.NeumanGramBadges.PLUS,
+                org.telegram.messenger.NeumanGramBadges.DEVELOPER
+        };
+        final String[] labels = {"Verified — синяя", "Support — красная", "Plus — фиолетовая", "Developer — графитовая"};
+        new AlertDialog.Builder(getParentActivity())
+                .setTitle("Значки для @" + (user.username == null ? user.id : user.username))
+                .setItems(labels, (dialog, which) -> showBadgeToggle(user, types[which], labels[which]))
+                .setNegativeButton("Закрыть", null)
+                .show();
+    }
+
+    private void showBadgeToggle(TLRPC.User user, String type, String label) {
+        boolean granted = org.telegram.messenger.NeumanGramBadges.has(user.id, type);
+        AlertDialog.Builder builder = new AlertDialog.Builder(getParentActivity())
+                .setTitle(label)
+                .setMessage("Пользователь: " + ContactsController.formatName(user.first_name, user.last_name)
+                        + "\n@" + (user.username == null ? "" : user.username)
+                        + "\n\n" + (granted ? "Значок сейчас выдан." : "Значок сейчас не выдан.")
+                        + "\nИзменение действует локально на этом устройстве.");
+        builder.setPositiveButton(granted ? "Оставить" : "Выдать", (dialog, which) -> {
+            if (!granted) {
+                org.telegram.messenger.NeumanGramBadges.grant(user.id, type);
+                showSearchMessage("Значок " + label + " выдан @" + user.username + " на этом устройстве.");
+            }
+        });
+        if (granted) {
+            builder.setNegativeButton("Снять значок", (dialog, which) -> {
+                org.telegram.messenger.NeumanGramBadges.revoke(user.id, type);
+                showSearchMessage("Значок " + label + " снят с @" + user.username + " на этом устройстве.");
+            });
+        } else {
+            builder.setNegativeButton("Отмена", null);
+        }
+        builder.show();
     }
 
     private void showSearchMessage(String message) {

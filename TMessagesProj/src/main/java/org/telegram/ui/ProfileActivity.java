@@ -12453,7 +12453,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 avatarImage.setAnimateFromImageReceiver(fromAvatarImage.getImageReceiver());
             }
             {
-                nameTextView.setText(newString);
+                nameTextView.setText(org.telegram.messenger.NeumanGramBadges.decorateName(user.id, newString));
                 if (simpleActionBar != null) {
                     simpleActionBar.setTitle(newString);
                 }

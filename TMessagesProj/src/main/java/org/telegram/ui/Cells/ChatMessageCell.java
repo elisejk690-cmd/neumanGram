@@ -17160,13 +17160,17 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
 
     private String getAuthorName() {
         if (currentUser != null) {
-            return UserObject.getUserName(currentUser);
+            String name = UserObject.getUserName(currentUser);
+            return org.telegram.messenger.NeumanGramBadges.getPrimary(currentUser.id) != null ? name + "  ✓" : name;
         } else if (currentChat != null) {
             if (currentMessageObject != null && (currentMessageObject.getDialogId() != UserObject.REPLY_BOT) && currentChat.signature_profiles) {
                 long did = DialogObject.getPeerDialogId(currentMessageObject.messageOwner.from_id);
                 if (did >= 0) {
                     TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(did);
-                    if (user != null) return UserObject.getUserName(user);
+                    if (user != null) {
+                        String name = UserObject.getUserName(user);
+                        return org.telegram.messenger.NeumanGramBadges.getPrimary(user.id) != null ? name + "  ✓" : name;
+                    }
                 } else {
                     TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
                     if (chat != null) return chat.title;
