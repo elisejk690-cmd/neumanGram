@@ -56,3 +56,12 @@ def init_db():
         db.execute("""CREATE TABLE IF NOT EXISTS admin_actions (
             id INTEGER PRIMARY KEY AUTOINCREMENT, admin_telegram_id INTEGER NOT NULL, action TEXT NOT NULL,
             target_telegram_id INTEGER, details TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP)""")
+        db.execute("""CREATE TABLE IF NOT EXISTS subscriber_counts (
+            user_id INTEGER PRIMARY KEY, count INTEGER NOT NULL DEFAULT 0 CHECK(count >= 0),
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id))""")
+        db.execute("""CREATE TABLE IF NOT EXISTS subscriber_transactions (
+            id INTEGER PRIMARY KEY AUTOINCREMENT, user_id INTEGER NOT NULL,
+            admin_telegram_id INTEGER NOT NULL, amount INTEGER NOT NULL CHECK(amount != 0),
+            reason TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY(user_id) REFERENCES users(id))""")

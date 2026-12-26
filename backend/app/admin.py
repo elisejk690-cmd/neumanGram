@@ -93,7 +93,11 @@ def search_admin_users(username: str):
             "WHERE user_id = ? AND revoked_at IS NULL ORDER BY id DESC",
             (user["id"],),
         ).fetchall()
+        count_row = db.execute(
+            "SELECT count FROM subscriber_counts WHERE user_id = ?", (user["id"],)
+        ).fetchone()
     return {"telegram_id": user["telegram_id"], "username": user["username"],
+            "subscriber_count": count_row["count"] if count_row else 0,
             "badges": [dict(row) for row in badges]}
 
 
@@ -166,3 +170,75 @@ def list_admin_actions(limit: int = 100):
             "FROM admin_actions ORDER BY id DESC LIMIT ?", (limit,)
         ).fetchall()
     return {"actions": [dict(row) for row in rows]}
+
+class SubscriberAdjustment(BaseModel):
+    amount: int = Field(..., ge=-1000000000, le=1000000000)
+    reason: str = Field(..., min_length=3, max_length=200)
+
+
+@router.get("/subscribers/{username}", dependencies=[Depends(require_admin)])
+def get_subscriber_count(username: str):
+    with get_db() as db:
+        user = resolve_admin_user(db, username)
+        row = db.execute(
+            "SELECT count FROM subscriber_counts WHERE user_id = ?", (user["id"],)
+        ).fetchone()
+    return {"telegram_id": user["telegram_id"], "username": user["username"],
+            "subscriber_count": row["count"] if row else 0,
+            "source": "neumanGram_local", "is_telegram_count": False}
+
+
+@router.post("/subscribers/{username}", dependencies=[Depends(require_admin)])
+def adjust_subscriber_count(username: str, adjustment: SubscriberAdjustment):
+    if adjustment.amount == 0:
+        raise HTTPException(status_code=422, detail="Amount must not be zero")
+    admin_id = int(os.environ.get("NEUMANGRAM_ADMIN_TELEGRAM_ID", "0"))
+    if admin_id <= 0:
+        raise HTTPException(status_code=503, detail="Admin identity is not configured")
+    with get_db() as db:
+        user = resolve_admin_user(db, username)
+        db.execute(
+            "INSERT OR IGNORE INTO subscriber_counts(user_id, count) VALUES (?, 0)",
+            (user["id"],),
+        )
+        cursor = db.execute(
+            "UPDATE subscriber_counts SET count = count + ?, updated_at = CURRENT_TIMESTAMP "
+            "WHERE user_id = ? AND count + ? >= 0",
+            (adjustment.amount, user["id"], adjustment.amount),
+        )
+        if cursor.rowcount != 1:
+            raise HTTPException(status_code=409, detail="Subscriber count cannot be negative")
+        reason = adjustment.reason.strip()
+        db.execute(
+            "INSERT INTO subscriber_transactions(user_id, admin_telegram_id, amount, reason) "
+            "VALUES (?, ?, ?, ?)",
+            (user["id"], admin_id, adjustment.amount, reason),
+        )
+        db.execute(
+            "INSERT INTO admin_actions(admin_telegram_id, action, target_telegram_id, details) "
+            "VALUES (?, ?, ?, ?)",
+            (admin_id, "adjust_local_subscribers", user["telegram_id"],
+             f"amount={adjustment.amount}; reason={reason}"),
+        )
+        count = db.execute(
+            "SELECT count FROM subscriber_counts WHERE user_id = ?", (user["id"],)
+        ).fetchone()["count"]
+    return {"status": "ok", "telegram_id": user["telegram_id"],
+            "username": user["username"], "subscriber_count": count,
+            "adjustment": adjustment.amount, "source": "neumanGram_local",
+            "is_telegram_count": False}
+
+
+@router.get("/subscribers/{username}/history", dependencies=[Depends(require_admin)])
+def subscriber_history(username: str, limit: int = 50):
+    limit = max(1, min(limit, 100))
+    with get_db() as db:
+        user = resolve_admin_user(db, username)
+        rows = db.execute(
+            "SELECT amount, admin_telegram_id, reason, created_at "
+            "FROM subscriber_transactions WHERE user_id = ? ORDER BY id DESC LIMIT ?",
+            (user["id"], limit),
+        ).fetchall()
+    return {"telegram_id": user["telegram_id"], "username": user["username"],
+            "transactions": [dict(row) for row in rows],
+            "source": "neumanGram_local", "is_telegram_count": False}
