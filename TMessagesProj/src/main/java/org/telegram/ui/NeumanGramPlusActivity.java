@@ -1,16 +1,20 @@
 package org.telegram.ui;
 
 import android.view.View;
+
 import java.util.ArrayList;
+
 import org.telegram.messenger.NeumanGramPlus;
-import org.telegram.ui.ActionBar.AlertDialog;
 import org.telegram.ui.Components.UItem;
 import org.telegram.ui.Components.UniversalAdapter;
 import org.telegram.ui.Components.UniversalFragment;
 
-/** Local, device-only neumanGram Plus status and feature overview. */
+/**
+ * Explains the device-local neumanGram Plus flag without presenting it as
+ * an official Telegram Premium entitlement.
+ */
 public class NeumanGramPlusActivity extends UniversalFragment {
-    private static final int ID_TOGGLE = 1;
+    private static final int ID_OFFICIAL_PREMIUM = 2;
 
     @Override
     protected CharSequence getTitle() {
@@ -20,16 +24,25 @@ public class NeumanGramPlusActivity extends UniversalFragment {
     @Override
     protected void fillItems(ArrayList<UItem> items, UniversalAdapter adapter) {
         boolean enabled = NeumanGramPlus.isEnabled(currentAccount);
-        items.add(UItem.asHeader("Статус подписки"));
-        items.add(UItem.asShadow(enabled ? "Plus активен на этом устройстве для текущего аккаунта." : "Plus не активен на этом устройстве."));
-        items.add(UItem.asHeader("Возможности neumanGram Plus"));
-        items.add(UItem.asShadow("Дополнительные темы и оформление neumanGram; расширенные настройки профиля; экспериментальные функции приложения по мере их добавления."));
-        items.add(UItem.asShadow("Локальный статус хранится на этом устройстве и не синхронизируется с другими устройствами."));
-        items.add(UItem.asShadow("neumanGram Plus не является официальной подпиской Telegram Premium и не открывает платные функции Telegram."));
+
+        items.add(UItem.asHeader("Статус на этом устройстве"));
+        items.add(UItem.asShadow(enabled
+                ? "neumanGram Plus активен для текущего аккаунта на этом устройстве."
+                : "neumanGram Plus пока не выдан этому аккаунту на этом устройстве."));
+        items.add(UItem.asHeader("Как это работает"));
+        items.add(UItem.asShadow("Это локальный статус neumanGram. Он хранится отдельно для каждого аккаунта на устройстве и не синхронизируется с другими устройствами."));
+        items.add(UItem.asShadow("Статус используется только дополнительными функциями самого neumanGram, когда они явно помечены как Plus."));
+        items.add(UItem.asShadow("Локальный Plus не меняет данные аккаунта на серверах Telegram и не активирует официальную подписку Telegram Premium."));
+        items.add(UItem.asButton(ID_OFFICIAL_PREMIUM, "Открыть страницу официального Premium"));
     }
 
     @Override
     protected void onClick(UItem item, View view, int position, float x, float y) {
+        if (item.id == ID_OFFICIAL_PREMIUM) {
+            // Opens Telegram's normal Premium information/purchase flow.
+            // It does not grant or simulate a server-side entitlement.
+            presentFragment(new PremiumPreviewFragment("settings"));
+        }
     }
 
     @Override
