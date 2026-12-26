@@ -852,7 +852,8 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("neumanGram"));
         items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, "Иконка приложения", "Выбрать значок neumanGram"));
-        items.add(UItem.asButton(27, "Каталог подарков Telegram"));
+        items.add(UItem.asButton(27, "Каталог подарков neumanGram"));
+        items.add(UItem.asButton(28, "neumanGram Plus", "Локальные дополнительные возможности"));
 
         if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
             items.add(UItem.asShadow(null));
@@ -967,6 +968,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 27:
                 presentSettingFragment(new NeumanGramGiftsActivity());
+                break;
+            case 28:
+                presentSettingFragment(new NeumanGramPlusActivity());
                 break;
             case 15:
                 presentSettingFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));

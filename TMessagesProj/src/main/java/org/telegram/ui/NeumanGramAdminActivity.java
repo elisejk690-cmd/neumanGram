@@ -21,6 +21,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
     private static final int ID_WALLET = 3;
     private static final int ID_STARS = 4;
     private static final int ID_AUDIT = 5;
+    private static final int ID_LOCAL_PLUS = 7;
 
     @Override
     protected CharSequence getTitle() {
@@ -35,6 +36,7 @@ public class NeumanGramAdminActivity extends UniversalFragment {
         items.add(UItem.asButton(ID_WALLET, "Управление nGRAM Wallet"));
         items.add(UItem.asButton(ID_STARS, "Локальные Stars"));
         items.add(UItem.asButton(ID_AUDIT, "Журнал действий"));
+        items.add(UItem.asButton(ID_LOCAL_PLUS, "Выдать / снять локальный Plus"));
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("Доступ к серверу"));
         items.add(UItem.asButton(6, "Проверка подключения"));
@@ -65,6 +67,12 @@ public class NeumanGramAdminActivity extends UniversalFragment {
             case ID_AUDIT:
                 title = "Журнал действий";
                 message = "Журнал будет доступен после подключения защищённого серверного входа.";
+                break;
+            case ID_LOCAL_PLUS:
+                boolean enabled = org.telegram.messenger.NeumanGramPlus.isEnabled(currentAccount);
+                org.telegram.messenger.NeumanGramPlus.setEnabled(currentAccount, !enabled);
+                title = "neumanGram Plus";
+                message = !enabled ? "Локальный Plus включён для текущего аккаунта на этом устройстве." : "Локальный Plus отключён для текущего аккаунта на этом устройстве.";
                 break;
             default:
                 title = "Подключение";
