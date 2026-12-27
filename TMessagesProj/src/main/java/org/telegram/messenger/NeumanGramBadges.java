@@ -55,6 +55,13 @@ public final class NeumanGramBadges {
         return new org.telegram.ui.Components.NeumanGramBadgeDrawable(getColor(type));
     }
 
+    public static String getDescription(String type) {
+        if (VERIFIED.equals(type)) return "Подтверждённый статус neumanGram. Этот аккаунт отмечен системой neumanGram.";
+        if (SUPPORT.equals(type)) return "Команда neumanGram. Пользователь помогает поддерживать и развивать проект.";
+        if (PLUS.equals(type)) return "neumanGram Plus. Дополнительный статус и возможности внутри neumanGram.";
+        return "Разработчик neumanGram. Пользователь участвует в разработке проекта.";
+    }
+
     /** Names remain plain text; the actual badge is rendered as the shared graphic drawable. */
     public static CharSequence decorateName(long id, CharSequence name) {
         return name;

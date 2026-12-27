@@ -12567,13 +12567,7 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                 if (neumanBadgeType != null) {
                     nameTextView.setRightDrawable(org.telegram.messenger.NeumanGramBadges.createDrawable(neumanBadgeType));
                     nameTextView.setRightDrawableOutside(true);
-                    final String badgeDescription = org.telegram.messenger.NeumanGramBadges.VERIFIED.equals(neumanBadgeType)
-                            ? "Подтверждённый статус neumanGram. Этот аккаунт отмечен системой neumanGram."
-                            : org.telegram.messenger.NeumanGramBadges.SUPPORT.equals(neumanBadgeType)
-                            ? "Команда neumanGram. Пользователь помогает поддерживать и развивать проект."
-                            : org.telegram.messenger.NeumanGramBadges.PLUS.equals(neumanBadgeType)
-                            ? "neumanGram Plus. Дополнительный статус и возможности внутри neumanGram."
-                            : "Разработчик neumanGram. Пользователь участвует в разработке проекта.";
+                    final String badgeDescription = org.telegram.messenger.NeumanGramBadges.getDescription(neumanBadgeType);
                     nameTextViewRightDrawableContentDescription = badgeDescription;
                     nameTextView.setRightDrawableOnClick(v ->
                             BulletinFactory.of(ProfileActivity.this)

@@ -177,6 +177,17 @@ public class ManageChatUserCell extends FrameLayout implements Theme.Colorable {
         currentStatus = status;
         currentName = name;
         currentObject = object;
+        if (object instanceof TLRPC.User) {
+            String badgeType = org.telegram.messenger.NeumanGramBadges.getPrimary(((TLRPC.User) object).id);
+            nameTextView.setRightDrawable(badgeType == null ? null : org.telegram.messenger.NeumanGramBadges.createDrawable(badgeType));
+            nameTextView.setRightDrawableOnClick(badgeType == null ? null : v ->
+                    android.widget.Toast.makeText(getContext(),
+                            org.telegram.messenger.NeumanGramBadges.getDescription(badgeType),
+                            android.widget.Toast.LENGTH_LONG).show());
+        } else {
+            nameTextView.setRightDrawable(null);
+            nameTextView.setRightDrawableOnClick(null);
+        }
         if (optionsButton != null) {
             boolean visible = delegate.onOptionsButtonCheck(ManageChatUserCell.this, false);
             optionsButton.setVisibility(visible ? VISIBLE : INVISIBLE);
