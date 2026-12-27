@@ -155,16 +155,23 @@ public class NeumanGramAdminActivity extends UniversalFragment {
                 .setTitle(label)
                 .setMessage("Пользователь: " + ContactsController.formatName(user.first_name, user.last_name)
                         + "\n@" + (user.username == null ? "" : user.username)
-                        + "\n\n" + (granted ? "Значок сейчас выдан." : "Значок сейчас не выдан.")
-                        + "\nИзменение действует локально на этом устройстве.");
-        builder.setPositiveButton(granted ? "Оставить" : "Выдать на сервере", (dialog, which) -> {
-            if (!granted) applyServerBadge(user, type, label, true);
-        });
-        if (granted) {
-            builder.setNegativeButton("Снять на сервере", (dialog, which) -> applyServerBadge(user, type, label, false));
+                        + "\nTelegram ID: " + user.id
+                        + "\n\n" + (granted ? "Значок уже выдан на этом устройстве." : "Значок ещё не выдан.")
+                        + "\n\nВыдача сразу отобразится в профиле и чатах на этом устройстве.");
+        if (!granted) {
+            builder.setPositiveButton("Выдать галочку", (dialog, which) -> {
+                org.telegram.messenger.NeumanGramBadges.grant(user.id, type);
+                showSearchMessage("Галочка " + label + " выдана пользователю @" +
+                        (user.username == null ? user.id : user.username) + ".");
+            });
         } else {
-            builder.setNegativeButton("Отмена", null);
+            builder.setPositiveButton("Снять галочку", (dialog, which) -> {
+                org.telegram.messenger.NeumanGramBadges.revoke(user.id, type);
+                showSearchMessage("Галочка " + label + " снята у пользователя @" +
+                        (user.username == null ? user.id : user.username) + ".");
+            });
         }
+        builder.setNegativeButton("Назад", (dialog, which) -> showBadgeActions(user));
         builder.show();
     }
 
