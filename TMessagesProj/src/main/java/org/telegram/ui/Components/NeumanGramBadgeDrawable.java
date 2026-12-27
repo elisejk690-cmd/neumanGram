@@ -78,6 +78,6 @@ public final class NeumanGramBadgeDrawable extends Drawable {
     @Override public void setAlpha(int alpha) { fill.setAlpha(alpha); invalidateSelf(); }
     @Override public void setColorFilter(android.graphics.ColorFilter filter) { fill.setColorFilter(filter); invalidateSelf(); }
     @Override public int getOpacity() { return android.graphics.PixelFormat.TRANSLUCENT; }
-    @Override public int getIntrinsicWidth() { return 22; }
-    @Override public int getIntrinsicHeight() { return 22; }
+    @Override public int getIntrinsicWidth() { return 27; }
+    @Override public int getIntrinsicHeight() { return 27; }
 }

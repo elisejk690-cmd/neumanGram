@@ -16168,7 +16168,7 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
                                 org.telegram.messenger.NeumanGramBadges.createDrawable(neumanBadgeType),
                                 org.telegram.ui.Components.ColoredImageSpan.ALIGN_CENTER);
                 badgeSpan.recolorDrawable = false;
-                badgeSpan.setSize(dp(16));
+                badgeSpan.setSize(dp(24));
                 badgeName.setSpan(badgeSpan, badgeStart, badgeName.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
                 nameStringFinal = badgeName;
             }
