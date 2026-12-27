@@ -851,9 +851,7 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
         final TLRPC.User signedInUser = getUserConfig().getCurrentUser();
         items.add(UItem.asShadow(null));
         items.add(UItem.asHeader("neumanGram"));
-        items.add(SettingCell.Factory.of(26, IconBackgroundColors.PURPLE.top, IconBackgroundColors.PURPLE.bottom, R.drawable.msg_theme, "Иконка приложения", "Выбрать значок neumanGram"));
-        items.add(UItem.asButton(27, "Каталог подарков neumanGram"));
-        items.add(UItem.asButtonCheck(28, "neumanGram Plus", "Локальные дополнительные возможности"));
+        items.add(SettingCell.Factory.of(29, IconBackgroundColors.BLUE_DEEP.top, IconBackgroundColors.BLUE_DEEP.bottom, R.drawable.settings_account, "Настройки neumanGram", "Оформление, локальный Plus и функции приложения"));
 
         if (signedInUser != null && "pavlushameneger".equalsIgnoreCase(UserObject.getPublicUsername(signedInUser))) {
             items.add(UItem.asShadow(null));
@@ -971,6 +969,9 @@ public class SettingsActivity extends BaseFragment implements NotificationCenter
                 break;
             case 28:
                 presentSettingFragment(new NeumanGramPlusActivity());
+                break;
+            case 29:
+                presentSettingFragment(new NeumanGramSettingsActivity());
                 break;
             case 15:
                 presentSettingFragment(new PremiumPreviewFragment(PremiumPreviewFragment.FEATURES_BUSINESS, "settings"));

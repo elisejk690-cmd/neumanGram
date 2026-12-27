@@ -12563,6 +12563,31 @@ public class ProfileActivity extends BaseFragment implements NotificationCenter.
                         showDialog(premiumPreviewBottomSheet);
                     });
                 }
+                String neumanBadgeType = org.telegram.messenger.NeumanGramBadges.getPrimary(user.id);
+                if (neumanBadgeType != null) {
+                    int neumanBadgeColor = org.telegram.messenger.NeumanGramBadges.VERIFIED.equals(neumanBadgeType)
+                            ? android.graphics.Color.rgb(92, 178, 246)
+                            : org.telegram.messenger.NeumanGramBadges.SUPPORT.equals(neumanBadgeType)
+                            ? android.graphics.Color.rgb(238, 65, 75)
+                            : org.telegram.messenger.NeumanGramBadges.PLUS.equals(neumanBadgeType)
+                            ? android.graphics.Color.rgb(165, 105, 245)
+                            : android.graphics.Color.rgb(65, 68, 74);
+                    nameTextView.setRightDrawable(new org.telegram.ui.Components.NeumanGramBadgeDrawable(neumanBadgeColor));
+                    nameTextView.setRightDrawableOutside(true);
+                    final String badgeDescription = org.telegram.messenger.NeumanGramBadges.VERIFIED.equals(neumanBadgeType)
+                            ? "Подтверждённый статус neumanGram. Этот аккаунт отмечен системой neumanGram."
+                            : org.telegram.messenger.NeumanGramBadges.SUPPORT.equals(neumanBadgeType)
+                            ? "Команда neumanGram. Пользователь помогает поддерживать и развивать проект."
+                            : org.telegram.messenger.NeumanGramBadges.PLUS.equals(neumanBadgeType)
+                            ? "neumanGram Plus. Дополнительный статус и возможности внутри neumanGram."
+                            : "Разработчик neumanGram. Пользователь участвует в разработке проекта.";
+                    nameTextViewRightDrawableContentDescription = badgeDescription;
+                    nameTextView.setRightDrawableOnClick(v -> new AlertDialog.Builder(getParentActivity())
+                            .setTitle("Статус neumanGram")
+                            .setMessage(badgeDescription)
+                            .setPositiveButton("Понятно", null)
+                            .show());
+                }
             }
 
             if (userId == UserConfig.getInstance(currentAccount).clientUserId) {
