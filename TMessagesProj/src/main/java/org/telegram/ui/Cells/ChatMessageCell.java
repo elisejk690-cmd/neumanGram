@@ -16157,6 +16157,21 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
             try {
                 nameStringFinal = Emoji.replaceEmoji(nameStringFinal, Theme.chat_namePaint.getFontMetricsInt(), false);
             } catch (Exception ignore) {}
+            long neumanBadgeUserId = getAuthorBadgeUserId();
+            String neumanBadgeType = org.telegram.messenger.NeumanGramBadges.getPrimary(neumanBadgeUserId);
+            if (neumanBadgeType != null && !viaGuestBot) {
+                SpannableStringBuilder badgeName = new SpannableStringBuilder(nameStringFinal);
+                badgeName.append(" ");
+                int badgeStart = badgeName.length() - 1;
+                org.telegram.ui.Components.ColoredImageSpan badgeSpan =
+                        new org.telegram.ui.Components.ColoredImageSpan(
+                                org.telegram.messenger.NeumanGramBadges.createDrawable(neumanBadgeType),
+                                org.telegram.ui.Components.ColoredImageSpan.ALIGN_CENTER);
+                badgeSpan.recolorDrawable = false;
+                badgeSpan.setSize(dp(16));
+                badgeName.setSpan(badgeSpan, badgeStart, badgeName.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+                nameStringFinal = badgeName;
+            }
             if (currentNameStatus != null && !viaBot) {
                 nameWidth -= dp(4 + 12 + 4);
             }
@@ -17158,19 +17173,25 @@ public class ChatMessageCell extends BaseCell implements SeekBar.SeekBarDelegate
         );
     }
 
+    private long getAuthorBadgeUserId() {
+        if (currentUser != null) return currentUser.id;
+        if (currentChat != null && currentChat.signature_profiles && currentMessageObject != null
+                && currentMessageObject.getDialogId() != UserObject.REPLY_BOT) {
+            long did = DialogObject.getPeerDialogId(currentMessageObject.messageOwner.from_id);
+            if (did >= 0) return did;
+        }
+        return 0;
+    }
+
     private String getAuthorName() {
         if (currentUser != null) {
-            String name = UserObject.getUserName(currentUser);
-            return org.telegram.messenger.NeumanGramBadges.getPrimary(currentUser.id) != null ? name + "  ✓" : name;
+            return UserObject.getUserName(currentUser);
         } else if (currentChat != null) {
             if (currentMessageObject != null && (currentMessageObject.getDialogId() != UserObject.REPLY_BOT) && currentChat.signature_profiles) {
                 long did = DialogObject.getPeerDialogId(currentMessageObject.messageOwner.from_id);
                 if (did >= 0) {
                     TLRPC.User user = MessagesController.getInstance(currentAccount).getUser(did);
-                    if (user != null) {
-                        String name = UserObject.getUserName(user);
-                        return org.telegram.messenger.NeumanGramBadges.getPrimary(user.id) != null ? name + "  ✓" : name;
-                    }
+                    if (user != null) return UserObject.getUserName(user);
                 } else {
                     TLRPC.Chat chat = MessagesController.getInstance(currentAccount).getChat(-did);
                     if (chat != null) return chat.title;

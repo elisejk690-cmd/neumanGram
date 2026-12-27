@@ -44,17 +44,19 @@ public final class NeumanGramBadges {
         if (has(id, PLUS)) return PLUS;
         return null;
     }
+    public static int getColor(String type) {
+        if (VERIFIED.equals(type)) return android.graphics.Color.rgb(92, 178, 246);
+        if (SUPPORT.equals(type)) return android.graphics.Color.rgb(238, 65, 75);
+        if (PLUS.equals(type)) return android.graphics.Color.rgb(165, 105, 245);
+        return android.graphics.Color.rgb(42, 44, 49);
+    }
+
+    public static org.telegram.ui.Components.NeumanGramBadgeDrawable createDrawable(String type) {
+        return new org.telegram.ui.Components.NeumanGramBadgeDrawable(getColor(type));
+    }
+
+    /** Names remain plain text; the actual badge is rendered as the shared graphic drawable. */
     public static CharSequence decorateName(long id, CharSequence name) {
-        String type = getPrimary(id);
-        if (type == null || name == null) return name;
-        int color = VERIFIED.equals(type) ? Color.rgb(45,145,255)
-                : SUPPORT.equals(type) ? Color.rgb(238,65,75)
-                : DEVELOPER.equals(type) ? Color.rgb(35,35,38)
-                : Color.rgb(165,105,245);
-        SpannableStringBuilder out = new SpannableStringBuilder(name);
-        int start = out.length();
-        out.append("  ✓");
-        out.setSpan(new ForegroundColorSpan(color), start, out.length(), SpannableStringBuilder.SPAN_EXCLUSIVE_EXCLUSIVE);
-        return out;
+        return name;
     }
 }
